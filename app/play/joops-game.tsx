@@ -164,6 +164,15 @@ export default function JoopsGame() {
       buzz(12);
       burst(sparks, player.x, player.y + player.r * 0.4, JUNK_COLORS[j.kind], 7);
       player.r = Math.min(38, player.r + 0.45); // eating makes you bigger, which makes eating easier
+
+      if (score > best) {
+        best = score;
+        try {
+          localStorage.setItem(BEST_KEY, String(best));
+          window.dispatchEvent(new Event("storage"));
+        } catch {}
+      }
+
       pushUi();
     };
 
@@ -372,6 +381,9 @@ export default function JoopsGame() {
         player.y = h * 0.68;
         player.tx = player.x;
         player.ty = player.y;
+      } else {
+        player.tx = Math.min(Math.max(player.tx, player.r + 6), w - player.r - 6);
+        player.ty = Math.min(Math.max(player.ty, player.r + 64), h - player.r - 10);
       }
     };
 

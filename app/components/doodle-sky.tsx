@@ -242,6 +242,10 @@ export default function DoodleSky() {
       if (!hero.x) {
         hero.x = w / 2;
         hero.y = band().lo + 24;
+      } else {
+        hero.x = Math.min(Math.max(hero.x, hero.r + 8), w - hero.r - 8);
+        const b = band();
+        hero.y = Math.min(Math.max(hero.y, b.lo), b.hi);
       }
     };
 
