@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import JoopsGame from "./joops-game";
+import GameClient from "./GameClient";
 
 export const metadata: Metadata = {
   title: "SPACE JOOPS // 우주 냠냠",
@@ -16,5 +16,5 @@ export const viewport: Viewport = {
 };
 
 export default function Play() {
-  return <JoopsGame />;
+  return <GameClient />;
 }
