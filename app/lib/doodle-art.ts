@@ -91,30 +91,58 @@ export function drawBackdrop(
   }
   ctx.globalAlpha = 1;
 
-  // sleeping moon
-  const mx = w * 0.85;
-  const my = h * 0.14;
-  ctx.lineWidth = 3;
-  d.wobblyBlob(mx, my, 26, 5.5, 1.8);
-  d.fillStroke("#ffe9a8", 0.12);
-  ctx.strokeStyle = "#ffe9a8";
-  ctx.lineWidth = 2.5;
-  for (const dir of [-1, 1] as const) {
-    ctx.beginPath();
-    ctx.arc(mx + dir * 8, my - 2, 4, Math.PI * 0.15, Math.PI * 0.85);
-    ctx.stroke();
-  }
+  // sun
+  const sunX = w * 0.18;
+  const sunY = h * 0.18;
+
+  const sunGlow = ctx.createRadialGradient(sunX, sunY, 15, sunX, sunY, 90);
+  sunGlow.addColorStop(0, "rgba(255, 233, 168, 0.6)");
+  sunGlow.addColorStop(1, "rgba(255, 233, 168, 0)");
+  ctx.fillStyle = sunGlow;
   ctx.beginPath();
-  ctx.arc(mx, my + 9, 2.5, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.globalAlpha = 0.5 + 0.5 * Math.sin(t * 2);
-  ctx.font = `700 15px ${DOODLE_FONT}`;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillStyle = "#ffe9a8";
-  ctx.fillText("z", mx + 26, my - 24);
-  ctx.fillText("z", mx + 35, my - 34);
-  ctx.globalAlpha = 1;
+  ctx.arc(sunX, sunY, 90, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.lineWidth = 3;
+  d.wobblyBlob(sunX, sunY, 28, 5.5, 1.8);
+  d.fillStroke("#ffe9a8", 0.8);
+
+  // earth
+  const earthX = w * 0.85;
+  const earthY = h * 0.95;
+  const earthR = Math.max(w, h) * 0.55;
+
+  const earthGlow = ctx.createRadialGradient(earthX, earthY, earthR * 0.95, earthX, earthY, earthR * 1.15);
+  earthGlow.addColorStop(0, "rgba(142, 203, 255, 0.35)");
+  earthGlow.addColorStop(1, "rgba(142, 203, 255, 0)");
+  ctx.fillStyle = earthGlow;
+  ctx.beginPath();
+  ctx.arc(earthX, earthY, earthR * 1.15, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.lineWidth = 4;
+  d.wobblyBlob(earthX, earthY, earthR, 12, earthR * 0.015);
+  d.fillStroke("#142352", 0.8);
+
+  ctx.save();
+  d.wobblyBlob(earthX, earthY, earthR, 12, earthR * 0.015);
+  ctx.clip();
+
+  ctx.lineWidth = 2;
+  d.wobblyBlob(earthX - earthR * 0.3, earthY - earthR * 0.25, earthR * 0.35, 42, earthR * 0.06);
+  d.fillStroke("#1a4f32", 0.5);
+
+  d.wobblyBlob(earthX + earthR * 0.15, earthY + earthR * 0.05, earthR * 0.45, 77, earthR * 0.08);
+  d.fillStroke("#255e3a", 0.6);
+
+  d.wobblyBlob(earthX - earthR * 0.35, earthY + earthR * 0.35, earthR * 0.25, 19, earthR * 0.05);
+  d.fillStroke("#4a371c", 0.6);
+
+  ctx.restore();
+
+  ctx.lineWidth = 4;
+  d.wobblyBlob(earthX, earthY, earthR, 12, earthR * 0.015);
+  d.strokeOnly("#8ecbff");
 }
 
 // ---------------------------------------------------------------- debris
