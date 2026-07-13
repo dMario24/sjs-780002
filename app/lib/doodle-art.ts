@@ -45,6 +45,96 @@ export const seedStars = (w: number, h: number, n: number): BgStar[] =>
     alpha: 0.25 + Math.random() * 0.45,
   }));
 
+export function drawRealisticEarth(ctx: CanvasRenderingContext2D, w: number, h: number, t: number) {
+  // Center Earth at the bottom of the screen
+  const cx = w / 2;
+  const cy = h + 150; // Push it down so only the top curve is visible
+  const r = Math.max(w * 0.8, 400); // Make it large
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  // Rotate slowly over time
+  ctx.rotate(t * 0.05);
+
+  // Outer atmosphere glow
+  const glow = ctx.createRadialGradient(0, 0, r * 0.95, 0, 0, r * 1.15);
+  glow.addColorStop(0, "rgba(100, 200, 255, 0.4)");
+  glow.addColorStop(0.5, "rgba(50, 150, 255, 0.1)");
+  glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 1.15, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Clip to Earth bounds for inner rendering
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.save();
+  ctx.clip();
+
+  // Base ocean color
+  ctx.fillStyle = "#0A2040";
+  ctx.fillRect(-r, -r, r * 2, r * 2);
+
+  // Deep ocean gradient
+  const ocean = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+  ocean.addColorStop(0, "#103060");
+  ocean.addColorStop(0.7, "#082040");
+  ocean.addColorStop(1, "#020a15");
+  ctx.fillStyle = ocean;
+  ctx.fillRect(-r, -r, r * 2, r * 2);
+
+  // Procedural-ish static continents
+  ctx.fillStyle = "rgba(40, 120, 70, 0.7)";
+  ctx.beginPath();
+  // Continent 1
+  for (let i = 0; i < 20; i++) {
+    const a = (i / 20) * Math.PI * 2;
+    const rad = r * 0.5 + Math.sin(i * 3) * r * 0.15 + Math.cos(i * 5) * r * 0.1;
+    const x = r * 0.2 + Math.cos(a) * rad;
+    const y = -r * 0.2 + Math.sin(a) * rad;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.fill();
+
+  // Continent 2
+  ctx.fillStyle = "rgba(60, 100, 50, 0.6)";
+  ctx.beginPath();
+  for (let i = 0; i < 24; i++) {
+    const a = (i / 24) * Math.PI * 2;
+    const rad = r * 0.4 + Math.cos(i * 4) * r * 0.1 + Math.sin(i * 7) * r * 0.08;
+    const x = -r * 0.3 + Math.cos(a) * rad;
+    const y = r * 0.3 + Math.sin(a) * rad;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.fill();
+
+  // Cloud layer
+  ctx.fillStyle = "rgba(255, 255, 255, 0.15)";
+  ctx.beginPath();
+  ctx.arc(-r * 0.2, -r * 0.3, r * 0.4, 0, Math.PI * 2);
+  ctx.arc(r * 0.4, r * 0.1, r * 0.3, 0, Math.PI * 2);
+  ctx.arc(r * 0.1, -r * 0.5, r * 0.25, 0, Math.PI * 2);
+  ctx.arc(-r * 0.5, r * 0.2, r * 0.35, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore(); // Remove clip
+
+  // Inner shadow/vignette to make it look spherical
+  const shadow = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.2, 0, 0, r);
+  shadow.addColorStop(0, "rgba(255,255,255,0.1)");
+  shadow.addColorStop(0.7, "rgba(0,0,0,0.4)");
+  shadow.addColorStop(1, "rgba(0,0,0,0.9)");
+  ctx.fillStyle = shadow;
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
 export function drawBackdrop(
   ctx: CanvasRenderingContext2D,
   d: Doodle,
@@ -91,30 +181,8 @@ export function drawBackdrop(
   }
   ctx.globalAlpha = 1;
 
-  // sleeping moon
-  const mx = w * 0.85;
-  const my = h * 0.14;
-  ctx.lineWidth = 3;
-  d.wobblyBlob(mx, my, 26, 5.5, 1.8);
-  d.fillStroke("#ffe9a8", 0.12);
-  ctx.strokeStyle = "#ffe9a8";
-  ctx.lineWidth = 2.5;
-  for (const dir of [-1, 1] as const) {
-    ctx.beginPath();
-    ctx.arc(mx + dir * 8, my - 2, 4, Math.PI * 0.15, Math.PI * 0.85);
-    ctx.stroke();
-  }
-  ctx.beginPath();
-  ctx.arc(mx, my + 9, 2.5, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.globalAlpha = 0.5 + 0.5 * Math.sin(t * 2);
-  ctx.font = `700 15px ${DOODLE_FONT}`;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillStyle = "#ffe9a8";
-  ctx.fillText("z", mx + 26, my - 24);
-  ctx.fillText("z", mx + 35, my - 34);
-  ctx.globalAlpha = 1;
+  // Add realistic Earth to the background
+  drawRealisticEarth(ctx, w, h, t);
 }
 
 // ---------------------------------------------------------------- debris
@@ -478,6 +546,62 @@ export function burst(sparks: Spark[], x: number, y: number, color: string, n: n
       r: 1.5 + Math.random() * 2,
     });
   }
+}
+
+export function drawOrbitMinimap(ctx: CanvasRenderingContext2D, x: number, y: number, normX: number, normY: number) {
+  const mapR = 25; // Earth radius in minimap
+  const orbitRx = 60; // Orbit X radius
+  const orbitRy = 20; // Orbit Y radius
+
+  ctx.save();
+  ctx.translate(x, y);
+
+  // Orbit path
+  ctx.beginPath();
+  ctx.ellipse(0, 0, orbitRx, orbitRy, 0, 0, Math.PI * 2);
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.3)";
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([3, 3]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Earth
+  const earthGrad = ctx.createRadialGradient(-mapR * 0.3, -mapR * 0.3, 0, 0, 0, mapR);
+  earthGrad.addColorStop(0, "#8ecbff");
+  earthGrad.addColorStop(1, "#0A2040");
+  ctx.fillStyle = earthGrad;
+  ctx.beginPath();
+  ctx.arc(0, 0, mapR, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Player position based on actual screen location
+  // Map normX (0 to 1) to angle (Math.PI to 0) over the top half of the orbit
+  const angle = Math.PI - normX * Math.PI;
+  // Map normY (0 to 1) to a slight radius variation
+  const rScale = 1.0 + (normY - 0.5) * 0.4; // 0.8 to 1.2
+
+  const px = Math.cos(angle) * orbitRx * rScale;
+  const py = Math.sin(angle) * orbitRy * rScale;
+
+  // Player indicator (glow + core)
+  ctx.beginPath();
+  ctx.arc(px, py, 6, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(126, 232, 178, 0.5)"; // Mascot body color glow
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.arc(px, py, 3, 0, Math.PI * 2);
+  ctx.fillStyle = "#7ee8b2"; // Mascot body color core
+  ctx.fill();
+
+  // "실제 괴도 및 위치" (Orbit and Position text)
+  ctx.font = `600 12px ${DOODLE_FONT}`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "rgba(255, 255, 255, 0.8)";
+  ctx.fillText("현재 위치", 0, orbitRy + 15);
+
+  ctx.restore();
 }
 
 export function updateSparks(sparks: Spark[], dt: number) {
