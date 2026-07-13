@@ -113,7 +113,7 @@ export function drawBackdrop(
   const earthR = Math.max(w, h) * 0.55;
 
   const earthGlow = ctx.createRadialGradient(earthX, earthY, earthR * 0.95, earthX, earthY, earthR * 1.15);
-  earthGlow.addColorStop(0, "rgba(142, 203, 255, 0.35)");
+  earthGlow.addColorStop(0, "rgba(142, 203, 255, 0.4)");
   earthGlow.addColorStop(1, "rgba(142, 203, 255, 0)");
   ctx.fillStyle = earthGlow;
   ctx.beginPath();
@@ -122,27 +122,54 @@ export function drawBackdrop(
 
   ctx.lineWidth = 4;
   d.wobblyBlob(earthX, earthY, earthR, 12, earthR * 0.015);
-  d.fillStroke("#142352", 0.8);
+  // ocean with a slight radial gradient to give a spherical look
+  const oceanGrad = ctx.createRadialGradient(earthX - earthR * 0.2, earthY - earthR * 0.2, earthR * 0.1, earthX, earthY, earthR);
+  oceanGrad.addColorStop(0, "#1d3557");
+  oceanGrad.addColorStop(1, "#0d1b2a");
+  ctx.fillStyle = oceanGrad;
+  ctx.fill();
 
   ctx.save();
   d.wobblyBlob(earthX, earthY, earthR, 12, earthR * 0.015);
   ctx.clip();
 
   ctx.lineWidth = 2;
-  d.wobblyBlob(earthX - earthR * 0.3, earthY - earthR * 0.25, earthR * 0.35, 42, earthR * 0.06);
-  d.fillStroke("#1a4f32", 0.5);
+  // highly detailed and textured continents
+  d.wobblyBlob(earthX - earthR * 0.3, earthY - earthR * 0.3, earthR * 0.4, 42, earthR * 0.12);
+  d.fillStroke("#2b5a3e", 0.65);
 
-  d.wobblyBlob(earthX + earthR * 0.15, earthY + earthR * 0.05, earthR * 0.45, 77, earthR * 0.08);
-  d.fillStroke("#255e3a", 0.6);
+  d.wobblyBlob(earthX - earthR * 0.2, earthY - earthR * 0.1, earthR * 0.2, 53, earthR * 0.08);
+  d.fillStroke("#606c38", 0.7);
 
-  d.wobblyBlob(earthX - earthR * 0.35, earthY + earthR * 0.35, earthR * 0.25, 19, earthR * 0.05);
-  d.fillStroke("#4a371c", 0.6);
+  d.wobblyBlob(earthX + earthR * 0.25, earthY - earthR * 0.05, earthR * 0.5, 77, earthR * 0.15);
+  d.fillStroke("#283618", 0.75);
+
+  d.wobblyBlob(earthX + earthR * 0.1, earthY + earthR * 0.2, earthR * 0.3, 89, earthR * 0.09);
+  d.fillStroke("#bc6c25", 0.5);
+
+  d.wobblyBlob(earthX - earthR * 0.4, earthY + earthR * 0.4, earthR * 0.35, 19, earthR * 0.11);
+  d.fillStroke("#dda15e", 0.55);
+
+  // atmospheric clouds (semi-transparent white/blue wobbles)
+  d.wobblyBlob(earthX - earthR * 0.1, earthY - earthR * 0.4, earthR * 0.3, 101, earthR * 0.05);
+  d.fillStroke("rgba(240, 248, 255, 0.4)", 1);
+
+  d.wobblyBlob(earthX + earthR * 0.3, earthY + earthR * 0.1, earthR * 0.4, 112, earthR * 0.07);
+  d.fillStroke("rgba(240, 248, 255, 0.3)", 1);
+
+  // shadow overlay for day/night curve (gives 3D depth)
+  const shadowGrad = ctx.createLinearGradient(earthX - earthR, earthY - earthR, earthX + earthR, earthY + earthR);
+  shadowGrad.addColorStop(0, "rgba(0, 0, 0, 0)");
+  shadowGrad.addColorStop(0.5, "rgba(0, 0, 0, 0.1)");
+  shadowGrad.addColorStop(1, "rgba(0, 0, 0, 0.75)");
+  ctx.fillStyle = shadowGrad;
+  ctx.fillRect(earthX - earthR * 1.2, earthY - earthR * 1.2, earthR * 2.4, earthR * 2.4);
 
   ctx.restore();
 
   ctx.lineWidth = 4;
   d.wobblyBlob(earthX, earthY, earthR, 12, earthR * 0.015);
-  d.strokeOnly("#8ecbff");
+  d.strokeOnly("#a8dadc");
 }
 
 // ---------------------------------------------------------------- debris
