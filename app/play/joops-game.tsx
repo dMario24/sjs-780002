@@ -18,6 +18,7 @@ import {
   drawDebris,
   drawMascot,
   drawPopups,
+  drawOrbitMinimap,
   drawSparks,
   fitCanvas,
   makeDebris,
@@ -331,6 +332,13 @@ export default function JoopsGame() {
 
       drawSparks(ctx, sparks);
       drawPopups(ctx, d, popups);
+
+      // Draw minimap in the bottom-left corner
+      // Pass the normalized actual player location on screen
+      const normX = Math.max(0, Math.min(1, player.x / w));
+      const normY = Math.max(0, Math.min(1, player.y / h));
+      drawOrbitMinimap(ctx, 80, h - 50, normX, normY);
+
       ctx.restore();
     };
 
